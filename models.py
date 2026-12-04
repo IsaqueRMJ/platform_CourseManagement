@@ -2,7 +2,7 @@ import database as db
 
 class Usuario:
     def __init__(self, id_usuario, nome, email, perfil,ativo,cpf,telefone,data_nascimento):
-        self.id              = id_usuario
+        self.id_u            = id_usuario
         self.nome            = nome
         self.email           = email
         self.perfil          = perfil
@@ -38,7 +38,15 @@ class Administrador(Usuario):
     @staticmethod 
     def cadastrar_professor(id_professor, area_atuacao):
         return db.cadastrar_professor(id_professor, area_atuacao)
+    
+    @staticmethod
+    def listar_usuarios():
+        usuarios = db.listar_usuarios()
         
+    @staticmethod
+    def deletar_usuario(id_usuario):
+        return db.deletar_usuario(id_usuario)    
+                
 class Aluno(Usuario): # fazendo o _init_ das subclasses, usando como base o diagrama de classe
     def __init__(self, id_usuario, nome, email, perfil, ativo, cpf, telefone, data_nascimento, matriculas: list):
         super().__init__(id_usuario, nome, email, perfil, ativo, cpf, telefone, data_nascimento)
@@ -49,4 +57,4 @@ class Professor(Usuario):
         super().__init__(id_usuario, nome, email, perfil, ativo, cpf, telefone, data_nascimento)
         self.especialidade   = especialidade
         self.cursos          = cursos
-    
+     

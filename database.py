@@ -164,6 +164,28 @@ def cadastrar_professor(id_usuario, area_atuacao):
         return False
     finally:
         conn.close() 
+        
+# listagem e deletar 
+        
+def listar_usuarios():
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, nome, email, perfil FROM usuarios")
+    usuarios = cursor.fetchall()
+    conn.close()
+    return usuarios 
+
+def deletar_usuario(id_usuario):
+    try:
+        conn = conectar()
+        cursor = conn.cursor() 
+        cursor.execute("DELETE FROM usuarios WHERE id = ?", (id_usuario,))
+        conn.commit()
+        return True
+    except Exception:
+        return False
+    finally:
+        conn.close()
 
 #def cadastrar_curso():
 
