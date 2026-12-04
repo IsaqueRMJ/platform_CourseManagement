@@ -98,14 +98,58 @@ def criar_tabelas():
         if conn:
             conn.close()
 
+def listar_usuarios():
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * from usuarios")
+    usuarios = cursor.fetchall()
+    conn.close()
+    return usuarios
+
+def encontrar_usuario_por_id(id_usuario):
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM usuarios WHERE id_usuario = ?", (id_usuario))
+    usuario = cursor.fetchone()
+    conn.close()
+    return usuario
+
+def atualizar_usuario(id_usuario, nome, email, senha, perfil):
+    try:
+        conn = conectar()
+        cursor = conn.cursor()
+        cursor.execute("UPDATE usuarios SET nome = ?, email = ?, senha = ?, perfil = ? WHERE id_usuario = ?", (nome, email, senha, perfil, id_usuario))
+        conn.commit()
+        return True
+    except Exception:
+        return False
+    finally:
+        conn.close()
+
+def deletar_usuario(id_usuario):
+    try:
+        conn = conectar()
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM usuarios WHERE id_usuario = ?", (id_usuario))
+        conn.commit()
+        return True
+    except Exception:
+        return False
+    finally:
+        conn.close()
+
+
+
+
 def criar_administrador_inicial():
     try:
         conn = conectar()
         cursor = conn.cursor()
         cursor.execute("INSERT OR IGNORE INTO usuarios (nome, email, senha, perfil) VALUES ('Admin', 'admin@admin.com', 'Admin', 'Administrador')")
         conn.commit()
-    except Error as e:
-        print(e)
+        return True
+    except Exception:
+        return False
     finally:
         if(conn):
             conn.close()
@@ -200,7 +244,7 @@ def cadastrar_matricula(id_aluno, id_curso, data_matricula):
     finally:
         conn.close()
 
-def cadastrar_nota(id_matricula, avaliacao, peso, valor):
+def lancar_nota(id_matricula, avaliacao, peso, valor):
     try:
         conn = conectar()
         cursor = conn.cursor()
@@ -238,7 +282,7 @@ def consultar_media_ponderada(id_matricula):
     conn.close()
     return media
 
-def consultar_situacao_academica(id_aluno):
+def listar_matriculas_aluno(id_aluno):
     conn = conectar()
     cursor = conn.cursor()
     cursor.execute("""SELECT m.situacao_acad,
@@ -292,8 +336,7 @@ def consultar_informacoes_cursos(id_aluno):
 def consultar_informacoes_professores(id_aluno):
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute("""SELECT DISTINCT
-                      u.nome AS professor,
+    cursor.execute("""SELECT u.nome AS professor,
                       c2.nome AS curso,
                       c2.descricao,
                       c2.carga_horaria
@@ -314,7 +357,79 @@ def consultar_informacoes_professores(id_aluno):
     conn.close()
     return informacoes
 
- 
+def listar_cursos_professor(id_professor):
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute("SELECT nome FROM cursos WHERE id_professor = ?", (id_professor,))
+    cursos = cursor.fetchall()
+
+    if not cursos:
+        conn.close()
+        return None
+
+    conn.close()
+    return cursos
+
+def consultar_alunos_curso(id_professor):
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute("""SELECT u.id_usuario,
+                      m.id_matricula,
+                      u.nome,
+                      u.email,
+                      m.situacao_acad,
+                      n.id_nota,
+                      n.avaliacao,
+                      n.peso,
+                      n.valor
+                      FROM cursos c
+                      INNER JOIN matriculas m
+                        ON c.id_curso = m.id_curso
+                      INNER JOIN usuarios u
+                        ON m.id_aluno = u.id_usuario
+                      LEFT JOIN notas n
+                        ON n.id_matricula = m.id_matricula
+                         WHERE c.id_professor = ?""", (id_professor,))
+    alunos = cursor.fetchall()
+
+    if not alunos:
+        conn.close()
+        return None
+
+    conn.close()
+    return alunos
+
+def alterar_nota(id_nota,avaliacao, peso, valor):
+    conn = conectar()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("UPDATE notas SET avaliacao = ?, peso = ?, valor = ? WHERE id_nota = ?", (avaliacao, peso, valor, id_nota))
+        conn.commit()
+        return True
+    except Exception:
+        return False
+    finally:
+        conn.close()
+
+def remover_notas(id_nota):
+    conn = conectar()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("DELETE FROM notas WHERE id_nota = ?", (id_nota))
+        conn.commit()
+        return True
+    except Exception:
+        return False
+    finally:
+        conn.close()
+
+def consultar_notas_alunos_responsavel(id_matricula):
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute("""SELECT n.id_nota,
+                      n.avaliacao,
+                      n.peso,
+                      n.valor""")
 
 if __name__ == "__main__": #teste de criação
     if criar_tabelas():
